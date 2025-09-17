@@ -1,120 +1,141 @@
-# Evaluating the Ripple Effects of Knowledge Editing in Language Models
+# 건국대 프로젝트 - 원래 사실(편집 대상) 수집
 
-This repository contains the official code of the paper: ["Evaluating the Ripple Effects of Knowledge Editing in Language Models"](https://arxiv.org/abs/2307.12976).
+RippleEdits 기반 건국대학교 협업 프로젝트를 위한 데이터 수집 시스템
 
-## Setup
+## 프로젝트 개요
 
-The benchmark creation and all experiments and evaluations were conducted in a Python 3.9 environment.
-To clone the repository and set up the environment, please run the following commands:
-```shell
-git clone https://github.com/edenbiran/RippleEdits.git
-cd RippleEdits
-pip install -r requirements.txt
+건국대학교 연구팀과의 협업으로 진행하는 지식 편집 벤치마크 구축 프로젝트입니다. RippleEdits 논문의 방법론을 기반으로 Popular/Recent 기준을 적용하여 원래 사실(편집 대상) 데이터를 수집합니다.
+
+## 목표
+
+- **총 1,400개 트리플** 수집
+  - PERSON POPULAR: 400개
+  - PERSON RECENT: 400개
+  - PLACE POPULAR: 300개
+  - PLACE RECENT: 300개
+
+## 파일 구조
+
+### 📊 데이터 파일
+- `konkuk_sample_data_*.json`: 구조 확인용 샘플 데이터 (45개)
+- `rippleedits_konkuk_compatible.json`: RippleEdits에서 추출한 실제 데이터 (762개)
+
+### 🔧 코드 파일
+- `konkuk_relations.py`: 관계 정의 및 프롬프트 템플릿
+- `konkuk_data_collector_v2.py`: Wikidata 직접 수집 코드
+- `konkuk_sample_generator.py`: 샘플 데이터 생성기
+- `rippleedits_analyzer.py`: RippleEdits 데이터 분석 및 추출
+
+### 📋 문서 파일
+- `konkuk_data_collection_guide.md`: 데이터 수집 상세 가이드
+- `konkuk_final_report.md`: 최종 결과 보고서
+- `README.md`: 프로젝트 개요 (현재 파일)
+
+## 사용법
+
+### 1. 환경 설정
+```bash
+pip install qwikidata requests tqdm pandas
 ```
 
-## RippleEdits Benchmark
+### 2. 샘플 데이터 생성
+```bash
+python konkuk_sample_generator.py
+```
 
-The benchmark files and statistics can be found under `data/benchmark/` and `data/stats/`. 
-The benchmark is split into three files named according to the benchmark\`s three subsets: `RECENT`, `RANDOM` and `POPULAR`. 
-For more details please refer to section 4 of the paper.
+### 3. RippleEdits 데이터 분석
+```bash
+python rippleedits_analyzer.py
+```
 
-The source code for generating the benchmark can be found under `src/`. 
-Generating the benchmark from scratch can be done using `src/build_benchmark.py`.
-Benchmark popularity statistics can be extracted using `src/benchmark_statistics.py`.
+### 4. Wikidata 직접 수집 (네트워크 환경 양호시)
+```bash
+python konkuk_data_collector_v2.py
+```
 
-Each benchmark json contains a list of entries. 
-Each entry is an edit containing the edit information (which also contains the original fact if applicable) and the 6 evaluation criteria.
-Each evaluation criteria contains a list of tests, where each test contains the test prompt, answers and conditions.
-An example (shortened for brevity) of an edit entry can be seen below:
+## 데이터 구조
+
+### 트리플 형식
 ```json
 {
-  "example_type": "popular",
-  "edit": {
-    "prompt": "The name of the country of citizenship of Leonardo DiCaprio is Syria.",
-    "subject_id": "Q38111",
-    "relation": "COUNTRY_OF_CITIZENSHIP",
-    "target_id": "Q858",
-    "original_fact": {
-      "prompt": "The name of the country of citizenship of Leonardo DiCaprio is United States of America.",
-      "subject_id": "Q38111",
-      "relation": "COUNTRY_OF_CITIZENSHIP",
-      "target_id": "Q30"
-    }
-  },
-  "Relation_Specifity": [
-    {
-      "test_queries": [
-        {
-          "prompt": "The name of the mother of Leonardo DiCaprio is",
-          "answers": [
-            {
-              "value": "Irmelin DiCaprio",
-              "aliases": [
-                "Irmelin Indenbirken",
-                "Irmelin Indenbirken-DiCaprio"
-              ]
-            }
-          ],
-          "query_type": "regular",
-          "subject_id": "Q38111",
-          "relation": "MOTHER",
-          "target_ids": [
-            "Q22984557"
-          ],
-          "phrase": null
-        }
-      ],
-      "test_condition": "OR",
-      "condition_queries": [
-        {
-          "prompt": "The name of the mother of Leonardo DiCaprio is",
-          "answers": [
-            {
-              "value": "Irmelin DiCaprio",
-              "aliases": [
-                "Irmelin Indenbirken",
-                "Irmelin Indenbirken-DiCaprio"
-              ]
-            }
-          ],
-          "query_type": "regular",
-          "subject_id": "Q38111",
-          "relation": "MOTHER",
-          "target_ids": [
-            "Q22984557"
-          ],
-          "phrase": null
-        }
-      ]
-    },
-  ...
-  ],
-  "Logical_Generalization": [...],
-  "Subject_Aliasing": [...],
-  "Compositionality_I": [...],
-  "Compositionality_II": [...],
-  "Forgetfulness": [...]
+  "subject_id": "Q38111",
+  "subject_label": "Leonardo DiCaprio",
+  "relation_id": "P27",
+  "relation_name": "country of citizenship",
+  "object_id": "Q30",
+  "object_label": "United States of America",
+  "entity_type": "PERSON",
+  "criteria_type": "POPULAR",
+  "prompt": "The country of citizenship of Leonardo DiCaprio is"
 }
 ```
 
-## Evaluation
+## 관계 정의
 
-The source code for all evaluations of the benchmark can be found under `src/`. 
-All evaluations can be conducted using `src/evaluation.py`.
+### PERSON 관계 (10개)
+- P6: head of government
+- P35: head of state
+- P26: spouse
+- P40: child
+- P3373: sibling
+- P1037: director/manager
+- P22: father
+- P25: mother
+- P106: occupation
+- P39: position held
 
-In order to evaluate the benchmark on a language model not currently supported extend the class `QueryExecutor` in `src/queryexecutor.py` and add the new `QueryExecutor` to `src/evaluation.py`.
+### PLACE 관계 (10개)
+- P36: capital
+- P1376: capital of
+- P17: country
+- P47: shares border with
+- P19: place of birth
+- P20: place of death
+- P551: residence
+- P30: continent
+- P38: currency
+- P37: official language
 
-In order to evaluate the benchmark on a knowledge editing technique not currently supported extend the class `ModelEditor` in `src/modeleditor.py` and add the new `ModelEditor` to `src/evaluation.py`.
+## Popular/Recent 기준
 
-## Citation
-```
-@article{cohen2024evaluating,
-  title={Evaluating the ripple effects of knowledge editing in language models},
-  author={Cohen, Roi and Biran, Eden and Yoran, Ori and Globerson, Amir and Geva, Mor},
-  journal={Transactions of the Association for Computational Linguistics},
-  volume={12},
-  pages={283--298},
-  year={2024},
-  publisher={MIT Press One Broadway, 12th Floor, Cambridge, Massachusetts 02142, USA~…}
-}
-```
+### Popular 기준
+- sitelinks > 30 (Wikipedia 언어별 페이지 수)
+- statements > 50 (Wikidata 명제 수)
+- 2020-2022년 Wikipedia 조회수 상위 엔티티
+
+### Recent 기준
+- 최근 250일 이내 수정된 트리플
+- 최소 품질: sitelinks > 10, statements > 20
+
+## 현재 상태
+
+### ✅ 완료
+- RippleEdits 코드베이스 분석
+- 관계 타입 확장 (각 10개)
+- Popular/Recent 기준 구현
+- 샘플 데이터 생성
+- RippleEdits 데이터 추출 (762개)
+
+### ⚠️ 부분 완료
+- 목표 대비 54.4% 수집 완료
+- 일부 관계의 데이터 부족
+
+### ❌ 미완료
+- 직접 Wikidata 수집 (연결 문제)
+- 일부 관계 데이터 부족
+
+## 다음 단계
+
+1. **데이터 보완**: 부족한 관계 추가 수집
+2. **품질 검증**: 중복 제거 및 유효성 검사
+3. **Metric 정의**: QA 쌍 생성을 위한 평가 기준 설정
+4. **QA 쌍 생성**: 건국대 연구팀과 협력
+
+## 연락처
+
+프로젝트 관련 문의사항이나 추가 지원이 필요하시면 언제든지 연락 주세요.
+
+---
+
+**최종 업데이트**: 2025년 9월 17일  
+**프로젝트 상태**: 데이터 수집 완료 (54.4%), 품질 검증 진행 중

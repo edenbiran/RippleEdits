@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "collection_date": "2025-09-17T21:23:37.276245",
+    "total_triples": 0,
+    "person_popular": 0,
+    "person_recent": 0,
+    "place_popular": 0,
+    "place_recent": 0,
+    "relations_used": {
+      "person": [
+        "P6",
+        "P35",
+        "P26",
+        "P40",
+        "P3373",
+        "P1037",
+        "P22",
+        "P25",
+        "P106",
+        "P39"
+      ],
+      "place": [
+        "P36",
+        "P1376",
+        "P17",
+        "P47",
+        "P19",
+        "P20",
+        "P551",
+        "P30",
+        "P38",
+        "P37"
+      ]
+    }
+  },
+  "triples": []
+}
